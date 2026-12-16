@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="snowflake-source" content="cortex-agent-authored">
+<title>2026年度下期 出店検討レポート（残り2枠）</title>
+<script type="application/json" id="snowflake-report-metadata">{"schemaVersion": 1, "generated": "2026-12-16", "intent": "2026年度下期の残り2枠の出店先を、候補物件の数値と社内文書（ガイドライン・審査委員会議事録・現地調査報告）で比較する全社共有レポート", "dataSources": [{"type": "query", "warehouse": "SNOWMART_WH", "sql": "SELECT site_id, site_name, site_prefecture, site_city, status, total_score, expected_daily_sales, monthly_rent, rent_ratio_pct, competitors_500m, nearest_own_store_m, closures_3y FROM SNOWMART_COWORK_DB.SNOWMART.CANDIDATE_SITES ORDER BY total_score DESC  -- rent_ratio_pct = ROUND(monthly_rent_jpy/(expected_daily_sales_jpy*30)*100,1)"}, {"type": "query", "warehouse": "SNOWMART_WH", "sql": "WITH c AS (SELECT city, prefecture, COUNT(DISTINCT store_id) AS n FROM SNOWMART_COWORK_DB.SNOWMART.SNOWMART_STORES GROUP BY city, prefecture) SELECT s.site_id, s.site_name, s.city, COALESCE(c.n,0) AS own_store_count FROM SNOWMART_COWORK_DB.SNOWMART.CANDIDATE_SITES s LEFT JOIN c ON s.city=c.city AND s.prefecture=c.prefecture WHERE s.total_score >= 80 ORDER BY s.total_score DESC"}, {"type": "file", "path": "guideline_2026.pdf"}, {"type": "file", "path": "committee_minutes_2026_11.pdf"}, {"type": "file", "path": "site_survey_east.pdf"}, {"type": "file", "path": "site_survey_west.pdf"}, {"type": "file", "path": "site_survey_kyushu.pdf"}, {"type": "file", "path": "site_survey_kanto.pdf"}], "sections": [{"id": "conclusion", "title": "結論"}, {"id": "score-vs-rent-chart", "title": "評価点と賃料比率の比較", "dataSources": [{"type": "query", "sql": "SELECT site_id, site_name, site_prefecture, site_city, status, total_score, expected_daily_sales, monthly_rent, rent_ratio_pct, competitors_500m, nearest_own_store_m, closures_3y FROM SNOWMART_COWORK_DB.SNOWMART.CANDIDATE_SITES ORDER BY total_score DESC  -- rent_ratio_pct = ROUND(monthly_rent_jpy/(expected_daily_sales_jpy*30)*100,1)"}], "producerNotes": "評価点80点以上の8件をインラインSVGで描画。"}, {"id": "candidate-comparison-table", "title": "候補物件の比較表", "dataSources": [{"type": "query", "sql": "SELECT site_id, site_name, site_prefecture, site_city, status, total_score, expected_daily_sales, monthly_rent, rent_ratio_pct, competitors_500m, nearest_own_store_m, closures_3y FROM SNOWMART_COWORK_DB.SNOWMART.CANDIDATE_SITES ORDER BY total_score DESC  -- rent_ratio_pct = ROUND(monthly_rent_jpy/(expected_daily_sales_jpy*30)*100,1)"}, {"type": "query", "sql": "WITH c AS (SELECT city, prefecture, COUNT(DISTINCT store_id) AS n FROM SNOWMART_COWORK_DB.SNOWMART.SNOWMART_STORES GROUP BY city, prefecture) SELECT s.site_id, s.site_name, s.city, COALESCE(c.n,0) AS own_store_count FROM SNOWMART_COWORK_DB.SNOWMART.CANDIDATE_SITES s LEFT JOIN c ON s.city=c.city AND s.prefecture=c.prefecture WHERE s.total_score >= 80 ORDER BY s.total_score DESC"}]}, {"id": "screening-criteria", "title": "審査基準（社内文書）", "dataSources": [{"type": "file", "path": "guideline_2026.pdf"}, {"type": "file", "path": "committee_minutes_2026_11.pdf"}]}, {"id": "recommendation-reasons", "title": "推奨理由", "dataSources": [{"type": "file", "path": "site_survey_east.pdf"}, {"type": "file", "path": "site_survey_west.pdf"}]}, {"id": "excluded-candidates", "title": "除外・見送りの候補と理由", "dataSources": [{"type": "file", "path": "site_survey_kyushu.pdf"}, {"type": "file", "path": "committee_minutes_2026_11.pdf"}, {"type": "file", "path": "site_survey_west.pdf"}]}, {"id": "risks-next-steps", "title": "リスクと次のステップ"}]}</script>
+<style>
+:root{color-scheme:light dark}
+body{font-family:-apple-system,system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;max-width:960px;width:100%;box-sizing:border-box;margin:0 auto;padding:clamp(16px,4vw,28px);color:light-dark(#1f2937,#e5e7eb);background:light-dark(#fff,#0f172a);line-height:1.7}
+h1{font-size:1.6rem;margin:0 0 4px} h2{border-left:5px solid #29b5e8;padding-left:10px;margin-top:36px;font-size:1.25rem}
+.sub{color:light-dark(#6b7280,#9ca3af);font-size:.9rem}
+.box{border:1px solid light-dark(#bae6fd,#0c4a6e);background:light-dark(#f0f9ff,#082f49);border-radius:8px;padding:14px 18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+.kpi{border:1px solid light-dark(#e5e7eb,#374151);border-radius:8px;padding:12px} .kpi b{font-size:1.4rem}
+.table-wrap{overflow-x:auto;margin:12px 0} table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{border:1px solid light-dark(#d1d5db,#374151);padding:6px 8px;text-align:left;vertical-align:top} th{background:light-dark(#f3f4f6,#1f2937);white-space:nowrap} td.n{text-align:right;white-space:nowrap}
+.b-rec,.b-exc,.b-oth{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.8rem;white-space:nowrap;color:#fff} .b-rec{background:#0e7490} .b-exc{background:#b91c1c} .b-oth{background:#6b7280}
+.src{font-size:.8rem;color:light-dark(#6b7280,#9ca3af)} .tag{font-size:.78rem;font-weight:700;color:light-dark(#0e7490,#67e8f9)}
+svg .lb{font-size:12px;fill:light-dark(#1f2937,#e5e7eb)} svg .ax{font-size:11px;fill:light-dark(#6b7280,#9ca3af)} svg .bad{font-size:12px;fill:#dc2626;font-weight:700}
+svg .rec{fill:#0e7490} svg .exc{fill:#f87171} svg .oth{fill:light-dark(#cbd5e1,#475569)} svg .ref{stroke:light-dark(#6b7280,#9ca3af);stroke-dasharray:4 3}
+.chart-card{position:relative;margin:28px 0 8px;border-top:1px solid light-dark(#e5e7eb,#374151)}
+.chart-card-tools{position:absolute;top:-13px;right:12px;z-index:2;display:flex;gap:2px;height:26px;padding:0 6px;border:1px solid transparent;border-radius:999px;background:Canvas;box-shadow:0 1px 4px rgba(0,0,0,.1);opacity:0;pointer-events:none;transition:opacity .15s}
+.chart-card:hover .chart-card-tools,.chart-card:focus-within .chart-card-tools{opacity:1;pointer-events:auto;border-color:light-dark(#d1d5db,#374151)}
+@media (hover:none){.chart-card-tools{opacity:1;pointer-events:auto}}
+.chart-card-tools button{padding:4px 9px;border:0;border-bottom:2px solid transparent;background:none;color:light-dark(#6b7280,#9ca3af);font:inherit;font-size:12px;cursor:pointer}
+.chart-card-tools button.active{color:CanvasText;border-bottom-color:#29b5e8}
+.cc-panel{display:none;height:380px;overflow:auto;padding-top:12px;box-sizing:border-box} .cc-panel.active{display:block}
+.cc-panel pre{margin:0;padding:14px;border:1px solid light-dark(#d1d5db,#374151);border-radius:5px;background:light-dark(#f9fafb,#111827);font:12px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.cc-sql{position:relative} .cc-copy{position:absolute;top:8px;right:8px;padding:3px 10px;border:1px solid light-dark(#d1d5db,#374151);border-radius:4px;background:Canvas;color:inherit;cursor:pointer}
+.cc-status{min-height:18px;font-size:12px;color:light-dark(#6b7280,#9ca3af)}
+</style></head><body>
+<h1>2026年度下期 出店検討レポート（残り2枠）</h1>
+<div class="sub">作成：店舗開発部 ／ 2026年12月16日 ／ ※ハンズオン用の架空データ（スノーマート）</div>
+
+<section id="conclusion"><h2>結論</h2>
+<div class="box"><p><b>下期の残り2枠は「C01 新潟駅南口」と「C04 京都 烏丸御池」を推奨します。</b>評価点1位の C02 熊本 通町筋（94点）は浸水想定区域に当たるため、委員会の決定どおり見送ります。</p></div>
+<div class="kpis">
+<div class="kpi" id="kpi-niigata"><span class="tag">推奨① C01 新潟駅南口</span><br><b>91点</b>／想定日販 56万円<br>賃料比率 3.7%・競合1店・既存店まで1,850m</div>
+<div class="kpi" id="kpi-kyoto"><span class="tag">推奨② C04 京都 烏丸御池</span><br><b>85点</b>／想定日販 53万円<br>賃料比率 5.7%・競合2店・既存店まで1,200m</div>
+<div class="kpi" id="kpi-total"><span class="tag">2店合計（想定）</span><br><b>月商 3,270万円</b><br>月額賃料 152万円（想定月商の4.6%）</div>
+</div>
+<p class="src">2店合計の月商は想定日販×30日で計算（C01 1,680万円＋C04 1,590万円）。</p></section>
+
+<section id="score-vs-rent-chart"><h2>評価点と賃料比率の比較（評価点80点以上の8件）</h2>
+<div class="chart-card">
+<div class="chart-card-tools" role="group" aria-label="グラフの表示切替">
+<button type="button" class="active" data-view="chart" aria-pressed="true">グラフ</button><button type="button" data-view="sql" aria-pressed="false">SQL</button><button type="button" data-view="preview" aria-pressed="false">データ</button><button type="button" data-view="info" aria-pressed="false">説明</button></div>
+<div class="cc-panel active" data-panel="chart"><svg viewBox="0 0 760 340" role="img" aria-label="候補物件の評価点と賃料比率" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto"><text x="150" y="18" class="ax">評価点（棒、100点満点）／ 賃料比率（右の数値、%）</text><text x="142" y="49" text-anchor="end" class="lb">C02 熊本 通町筋</text><rect x="150" y="30" width="393" height="28" class="exc" rx="3"/><text x="549" y="49" class="lb">94点</text><text x="740" y="49" text-anchor="end" class="lb">4.0%</text><text x="142" y="85" text-anchor="end" class="lb">C01 新潟駅南口</text><rect x="150" y="66" width="380" height="28" class="rec" rx="3"/><text x="536" y="85" class="lb">91点</text><text x="740" y="85" text-anchor="end" class="lb">3.7%</text><text x="142" y="121" text-anchor="end" class="lb">C05 三軒茶屋 茶沢通り</text><rect x="150" y="102" width="367" height="28" class="exc" rx="3"/><text x="523" y="121" class="lb">88点</text><text x="740" y="121" text-anchor="end" class="bad">10.9%</text><text x="142" y="157" text-anchor="end" class="lb">C04 京都 烏丸御池</text><rect x="150" y="138" width="355" height="28" class="rec" rx="3"/><text x="511" y="157" class="lb">85点</text><text x="740" y="157" text-anchor="end" class="lb">5.7%</text><text x="142" y="193" text-anchor="end" class="lb">C08 仙台 一番町</text><rect x="150" y="174" width="347" height="28" class="oth" rx="3"/><text x="503" y="193" class="lb">83点</text><text x="740" y="193" text-anchor="end" class="lb">4.3%</text><text x="142" y="229" text-anchor="end" class="lb">C20 神戸 三宮</text><rect x="150" y="210" width="342" height="28" class="oth" rx="3"/><text x="498" y="229" class="lb">82点</text><text x="740" y="229" text-anchor="end" class="lb">5.8%</text><text x="142" y="265" text-anchor="end" class="lb">C11 静岡 呉服町</text><rect x="150" y="246" width="338" height="28" class="oth" rx="3"/><text x="494" y="265" class="lb">81点</text><text x="740" y="265" text-anchor="end" class="lb">3.6%</text><text x="142" y="301" text-anchor="end" class="lb">C06 新宿 西口</text><rect x="150" y="282" width="334" height="28" class="exc" rx="3"/><text x="490" y="301" class="lb">80点</text><text x="740" y="301" text-anchor="end" class="lb">8.3%</text><line x1="484" y1="24" x2="484" y2="318" class="ref"/><text x="484" y="332" text-anchor="middle" class="ax">審査対象ライン80点</text></svg></div>
+<div class="cc-panel" data-panel="sql"><div class="cc-sql"><button type="button" class="cc-copy">コピー</button><pre><code>SELECT site_id, site_name, site_prefecture, site_city, status, total_score, expected_daily_sales, monthly_rent, rent_ratio_pct, competitors_500m, nearest_own_store_m, closures_3y FROM SNOWMART_COWORK_DB.SNOWMART.CANDIDATE_SITES ORDER BY total_score DESC  -- rent_ratio_pct = ROUND(monthly_rent_jpy/(expected_daily_sales_jpy*30)*100,1)</code></pre></div></div>
+<div class="cc-panel" data-panel="preview"><div class="table-wrap"><table><thead><tr><th>ID</th><th>物件</th><th>評価点</th><th>賃料比率</th></tr></thead><tbody><tr><td>C02</td><td>熊本 通町筋</td><td>94</td><td>4.0%</td></tr><tr><td>C01</td><td>新潟駅南口</td><td>91</td><td>3.7%</td></tr><tr><td>C05</td><td>三軒茶屋 茶沢通り</td><td>88</td><td>10.9%</td></tr><tr><td>C04</td><td>京都 烏丸御池</td><td>85</td><td>5.7%</td></tr><tr><td>C08</td><td>仙台 一番町</td><td>83</td><td>4.3%</td></tr><tr><td>C20</td><td>神戸 三宮</td><td>82</td><td>5.8%</td></tr><tr><td>C11</td><td>静岡 呉服町</td><td>81</td><td>3.6%</td></tr><tr><td>C06</td><td>新宿 西口</td><td>80</td><td>8.3%</td></tr></tbody></table></div></div>
+<div class="cc-panel" data-panel="info"><p><b>内容：</b>候補物件の評価点（100点満点、80点以上が審査対象）と賃料比率（月額賃料÷想定月商）。</p><p><b>出所：</b>CANDIDATE_SITES（候補物件20件）。</p><p><b>注意：</b>濃い棒が推奨、赤い棒が除外。賃料比率の赤字は新基準10%超。災害リスクや委員会の判断はこの表には含まれません。</p></div>
+<p class="cc-status" role="status" aria-live="polite"></p></div>
+<p>データで分かったこと：評価点だけで並べると C02（94点）、C01（91点）、C05（88点）が上位ですが、C05 は賃料比率が10.9%で唯一10%を超えています。C01・C04 は賃料比率が3.7%・5.7%と低く、条件にも当たりません。</p></section>
+
+<section id="candidate-comparison-table"><h2>候補物件の比較表（データ＋文書の判定）</h2>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>物件</th><th>評価点</th><th>想定日販<br>(万円)</th><th>月額賃料<br>(万円)</th><th>賃料比率</th><th>競合<br>500m</th><th>既存店<br>との距離</th><th>区内<br>既存店数</th><th>判定</th><th>理由</th></tr></thead><tbody><tr><td>C02</td><td>熊本 通町筋<br><small>熊本市中央区</small></td><td class=n>94</td><td class=n>59</td><td class=n>70</td><td class=n>4.0%</td><td class=n>1</td><td class=n>—</td><td class=n>0</td><td><span class="b-exc">除外</span></td><td>浸水想定区域（想定浸水深0.5〜3.0m）。委員会決定2により例外なく見送り</td></tr><tr><td>C01</td><td>新潟駅南口<br><small>新潟市中央区</small></td><td class=n>91</td><td class=n>56</td><td class=n>62</td><td class=n>3.7%</td><td class=n>1</td><td class=n>1,850m</td><td class=n>2</td><td><span class="b-rec">推奨①</span></td><td>全条件を満たす。空白エリア・賃料比率3.7%・競合1店</td></tr><tr><td>C05</td><td>三軒茶屋 茶沢通り<br><small>世田谷区</small></td><td class=n>88</td><td class=n>32</td><td class=n>105</td><td class=n style="color:#d33;font-weight:700">10.9%</td><td class=n>3</td><td class=n>420m</td><td class=n>18</td><td><span class="b-exc">除外</span></td><td>賃料比率10.9%が新基準10%超。委員会で保留（減額交渉待ち）</td></tr><tr><td>C04</td><td>京都 烏丸御池<br><small>京都市中京区</small></td><td class=n>85</td><td class=n>53</td><td class=n>90</td><td class=n>5.7%</td><td class=n>2</td><td class=n>1,200m</td><td class=n>2</td><td><span class="b-rec">推奨②</span></td><td>全条件を満たす。空白エリア・浸水想定区域外</td></tr><tr><td>C08</td><td>仙台 一番町<br><small>仙台市青葉区</small></td><td class=n>83</td><td class=n>47</td><td class=n>60</td><td class=n>4.3%</td><td class=n>2</td><td class=n>1,500m</td><td class=n>4</td><td><span class="b-oth">来期候補</span></td><td>条件は満たすが、区内既存店4店で空白エリア（2店以下）に当たらない</td></tr><tr><td>C20</td><td>神戸 三宮<br><small>神戸市中央区</small></td><td class=n>82</td><td class=n>40</td><td class=n>70</td><td class=n>5.8%</td><td class=n>2</td><td class=n>1,000m</td><td class=n>2</td><td><span class="b-oth">来期候補</span></td><td>想定日販40万円が中心部目標45万円に届かない</td></tr><tr><td>C11</td><td>静岡 呉服町<br><small>静岡市葵区</small></td><td class=n>81</td><td class=n>48</td><td class=n>52</td><td class=n>3.6%</td><td class=n>2</td><td class=n>1,100m</td><td class=n>3</td><td><span class="b-oth">次点</span></td><td>区内既存店3店で空白エリアの条件外</td></tr><tr><td>C06</td><td>新宿 西口<br><small>新宿区</small></td><td class=n>80</td><td class=n>52</td><td class=n>130</td><td class=n>8.3%</td><td class=n>7</td><td class=n>700m</td><td class=n>21</td><td><span class="b-exc">除外</span></td><td>競合7店（回避条件：5店以上）。委員会で見送り</td></tr></tbody></table></div>
+<p class="src">過去3年の閉店数は C06 が1件、その他は0件（2件以上は要注意）。評価点80点未満の C03 天神 西通り（78点）は既存店から約250mで、委員会で差し戻されています。</p></section>
+
+<section id="screening-criteria"><h2>審査基準（社内文書に書かれていること）</h2>
+<ul>
+<li><b>回避条件</b>：半径300m以内に既存店、半径500m以内に競合5店以上、浸水想定区域・土砂災害警戒区域の物件は避ける。過去3年の閉店2件以上は要注意。<span class="src">（出店ガイドライン 2026年度版「2.3 回避条件」）</span></li>
+<li><b>評価点の扱い</b>：回避条件や委員会の決定事項に当たる場合は、評価点にかかわらず見送り。<span class="src">（出店ガイドライン「6. 出店候補エリア評価スコアリング」）</span></li>
+<li><b>決定1 賃料基準の厳格化</b>：想定月商の12%以内 → 10%以内に引き下げ。2026年12月の審査分から、10%超は審査対象外。<span class="src">（出店審査委員会 議事録 2026年11月度「決定事項 決定1」）</span></li>
+<li><b>決定2 災害リスク</b>：浸水想定区域（想定浸水深0.5m以上）または土砂災害警戒区域は例外なく見送り。2025年9月の豪雨で既存店が12日間休業し、損失が約1,800万円に達したため。<span class="src">（同「決定2」）</span></li>
+<li><b>決定3 空白エリア優先</b>：政令指定都市または県庁所在地の中心部で、自社店舗が2店以下のエリアから下期2枠を選ぶのが基本。<span class="src">（同「決定3」）</span></li>
+</ul></section>
+
+<section id="recommendation-reasons"><h2>推奨理由</h2>
+<h3 id="reason-niigata">推奨① C01 新潟駅南口</h3>
+<ul><li>データ：評価点91点（実質1位）、想定日販56万円、賃料比率3.7%、競合1店、既存店まで1,850m、区内既存店2店。</li>
+<li>文書：バスターミナルの南口集約で、平日朝夕の通行量が1時間あたり約2,400人（前年より約3割増）。駅周辺は空白エリア。<span class="src">（現地調査報告書 東日本エリア「C01：立地・人の流れ」）</span></li>
+<li>文書：浸水想定区域・土砂災害警戒区域に当たらない。総合所見は「出店を強く推奨」。<span class="src">（同「C01：リスク・懸念」「C01：総合所見」）</span></li></ul>
+<h3 id="reason-kyoto">推奨② C04 京都 烏丸御池</h3>
+<ul><li>データ：評価点85点、想定日販53万円、賃料比率5.7%、競合2店、既存店まで1,200m、区内既存店2店。</li>
+<li>文書：オフィス街と観光地の両方の需要があり、平日昼の通行量は1時間あたり約2,000人。烏丸御池の周辺は空白エリア。<span class="src">（現地調査報告書 中部・関西・中国エリア「C04：立地・人の流れ」）</span></li>
+<li>文書：浸水想定区域に当たらない。総合所見は「出店を推奨（新潟駅南口に次ぐ候補）」。<span class="src">（同「C04：リスク・懸念」「C04：総合所見」）</span></li></ul></section>
+
+<section id="excluded-candidates"><h2>除外・見送りの候補と理由</h2>
+<div class="table-wrap"><table><thead><tr><th>候補</th><th>評価点</th><th>理由</th><th>根拠文書</th></tr></thead><tbody>
+<tr><td>C02 熊本 通町筋</td><td>94</td><td>白川沿いの低地で、浸水想定区域（想定浸水深0.5〜3.0m）。2025年9月の豪雨で周辺道路が約半日冠水。数値は全候補で最も高いが見送り。熊本は区域外の代替物件（上通り北側）を引き続き探す</td><td>現地調査報告書 九州・沖縄エリア「C02：リスク・懸念」「C02：総合所見」／議事録「決定2」</td></tr>
+<tr><td>C05 三軒茶屋 茶沢通り</td><td>88</td><td>賃料比率10.9%が新基準10%を超える。賃料の減額交渉がまとまるまで保留</td><td>議事録 2026年11月度「議題2：個別案件」「決定1」</td></tr>
+<tr><td>C06 新宿 西口</td><td>80</td><td>半径500mに競合7店で回避条件に当たる。駅直結などの圧倒的な優位性もない</td><td>出店ガイドライン「2.3 回避条件」／議事録「議題2」</td></tr>
+<tr><td>C20 神戸 三宮</td><td>82</td><td>空白エリアだが、想定日販40万円が地方中核都市の中心部の目標45万円に届かない。来期の候補</td><td>現地調査報告書 中部・関西・中国エリア「C20：総合所見」</td></tr>
+<tr><td>C08 仙台 一番町</td><td>83</td><td>条件はすべて満たすが、区内既存店4店で空白エリア（2店以下）ではない。来期の有力候補</td><td>現地調査報告書 東日本エリア「C08：総合所見」／議事録「決定3」</td></tr>
+<tr><td>C11 静岡 呉服町</td><td>81</td><td>区内既存店3店で空白エリアの条件外（次点）</td><td>議事録「決定3」（店舗数はデータで確認）</td></tr>
+</tbody></table></div></section>
+
+<section id="risks-next-steps"><h2>リスクと対策、次のステップ</h2>
+<ul>
+<li><b>C01 冬季の来客減</b>：12〜2月は降雪で平日の来客が約10%減る見込み。物件に融雪設備あり。朝の通勤需要に合わせてコーヒー・朝食を厚くする。<span class="src">（現地調査報告書 東日本エリア「C01：リスク・懸念」「C01：総合所見」）</span></li>
+<li><b>C04 看板と売場の制約</b>：景観条例で看板の色と大きさに制約あり（落ち着いた色に変更が必要）。75平方メートルとコンパクトなため弁当・飲料を重点配置する。<span class="src">（現地調査報告書 中部・関西・中国エリア「C04：リスク・懸念」）</span></li>
+<li><b>次のステップ</b>：12月の出店審査委員会に2件を付議 → 賃貸借契約 → 2027年3月末のオープンを目指す（下期の出店枠は残り2店）。<span class="src">（議事録 2026年11月度「議題1」）</span></li>
+<li><b>来期に向けて</b>：C08 仙台・C20 神戸は来期候補として継続し、C05 は減額交渉の結果を見て再審査。熊本は代替物件を探す。</li>
+</ul>
+<p class="src">数値：SNOWMART_COWORK_DB.SNOWMART の候補物件・既存店データ（2026年12月16日取得）。文書：出店ガイドライン（2026年度版）、出店審査委員会 議事録（2026年11月度）、各エリアの現地調査報告書。</p></section>
+<script>
+document.querySelectorAll('.chart-card').forEach(function(card){var bs=card.querySelectorAll('[data-view]');var st=card.querySelector('.cc-status');
+bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});
+card.querySelectorAll('.cc-panel').forEach(function(p){p.classList.toggle('active',p.dataset.panel===b.dataset.view);});st.textContent='';});});
+var c=card.querySelector('.cc-copy');if(c)c.addEventListener('click',function(){var no=function(){st.textContent='コピーされませんでした。SQLを選択して手動でコピーしてください。';};st.textContent='ダイアログでコピーを確認してください…';
+try{navigator.clipboard.writeText(card.querySelector('.cc-sql code').textContent).then(function(){st.textContent='SQLをコピーしました。';},no);}catch(e){no();}});});
+</script></body></html>

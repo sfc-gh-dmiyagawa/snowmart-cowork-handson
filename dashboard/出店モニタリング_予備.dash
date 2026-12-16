@@ -1,0 +1,874 @@
+{
+  "version": 2,
+  "title": "出店モニタリング（スノーマート・架空）",
+  "filters": {
+    "prefecture": {
+      "label": "都道府県",
+      "mode": "multi_select",
+      "valueType": "STRING",
+      "options": {
+        "source": "query",
+        "datasources": [
+          "ds-prefecture-options"
+        ]
+      },
+      "default_values": []
+    },
+    "min_score": {
+      "label": "評価点",
+      "mode": "range",
+      "valueType": "NUMBER",
+      "default_values": []
+    },
+    "sales_period": {
+      "label": "売上の期間",
+      "mode": "range",
+      "valueType": "DATE",
+      "default_values": []
+    }
+  },
+  "datasources": {
+    "ds-kpi-sites": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "SITES",
+          "type": "NUMBER"
+        },
+        {
+          "name": "ELIGIBLE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT COUNT(*) AS SITES, COUNT_IF(TOTAL_SCORE >= 80) AS ELIGIBLE\nFROM SNOWMART_COWORK_DB.SNOWMART.CANDIDATE_SITES\nWHERE {{ filter('prefecture', 'PREFECTURE') }} AND {{ filter('min_score', 'TOTAL_SCORE') }}",
+      "filter_bindings": [
+        {
+          "filter_id": "prefecture"
+        },
+        {
+          "filter_id": "min_score"
+        }
+      ]
+    },
+    "ds-kpi-avg-score": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "AVG_SCORE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT ROUND(AVG(TOTAL_SCORE), 1) AS AVG_SCORE\nFROM SNOWMART_COWORK_DB.SNOWMART.CANDIDATE_SITES\nWHERE {{ filter('prefecture', 'PREFECTURE') }} AND {{ filter('min_score', 'TOTAL_SCORE') }}",
+      "filter_bindings": [
+        {
+          "filter_id": "prefecture"
+        },
+        {
+          "filter_id": "min_score"
+        }
+      ]
+    },
+    "ds-kpi-rent-over": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "RENT_OVER",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT COUNT_IF(MONTHLY_RENT_JPY / (EXPECTED_DAILY_SALES_JPY * 30) > 0.10) AS RENT_OVER\nFROM SNOWMART_COWORK_DB.SNOWMART.CANDIDATE_SITES\nWHERE {{ filter('prefecture', 'PREFECTURE') }} AND {{ filter('min_score', 'TOTAL_SCORE') }}",
+      "filter_bindings": [
+        {
+          "filter_id": "prefecture"
+        },
+        {
+          "filter_id": "min_score"
+        }
+      ]
+    },
+    "ds-score-ranking": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "SITE_LABEL",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "TOTAL_SCORE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "JUDGE",
+          "type": "VARCHAR"
+        }
+      ],
+      "sql": "SELECT SITE_ID || ' ' || SITE_NAME AS SITE_LABEL,\n       TOTAL_SCORE,\n       CASE\n           WHEN COMPETITORS_500M >= 5 OR NEAREST_OWN_STORE_M <= 300 THEN '回避条件に該当'\n           WHEN MONTHLY_RENT_JPY / (EXPECTED_DAILY_SALES_JPY * 30) > 0.10 THEN '賃料比率10%超'\n           WHEN TOTAL_SCORE >= 80 THEN '審査対象（80点以上）'\n           ELSE '80点未満'\n       END AS JUDGE\nFROM SNOWMART_COWORK_DB.SNOWMART.CANDIDATE_SITES\nWHERE {{ filter('prefecture', 'PREFECTURE') }} AND {{ filter('min_score', 'TOTAL_SCORE') }}\nORDER BY TOTAL_SCORE DESC",
+      "filter_bindings": [
+        {
+          "filter_id": "prefecture"
+        },
+        {
+          "filter_id": "min_score"
+        }
+      ]
+    },
+    "ds-score-vs-rent": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "SITE_LABEL",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "TOTAL_SCORE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "RENT_RATIO_PCT",
+          "type": "FLOAT"
+        },
+        {
+          "name": "EXPECTED_DAILY_SALES_MAN",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT SITE_ID || ' ' || SITE_NAME AS SITE_LABEL,\n       TOTAL_SCORE,\n       ROUND(MONTHLY_RENT_JPY / (EXPECTED_DAILY_SALES_JPY * 30) * 100, 1) AS RENT_RATIO_PCT,\n       ROUND(EXPECTED_DAILY_SALES_JPY / 10000, 1) AS EXPECTED_DAILY_SALES_MAN\nFROM SNOWMART_COWORK_DB.SNOWMART.CANDIDATE_SITES\nWHERE {{ filter('prefecture', 'PREFECTURE') }} AND {{ filter('min_score', 'TOTAL_SCORE') }}",
+      "filter_bindings": [
+        {
+          "filter_id": "prefecture"
+        },
+        {
+          "filter_id": "min_score"
+        }
+      ]
+    },
+    "ds-site-table": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "SITE_ID",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "SITE_NAME",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "PREFECTURE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "TOTAL_SCORE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "RENT_RATIO_PCT",
+          "type": "FLOAT"
+        },
+        {
+          "name": "EXPECTED_DAILY_SALES_MAN",
+          "type": "FLOAT"
+        },
+        {
+          "name": "COMPETITORS_500M",
+          "type": "NUMBER"
+        },
+        {
+          "name": "NEAREST_OWN_STORE_M",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CLOSURES_3Y",
+          "type": "NUMBER"
+        },
+        {
+          "name": "SURVEYOR",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "STATUS",
+          "type": "VARCHAR"
+        }
+      ],
+      "sql": "SELECT SITE_ID, SITE_NAME, PREFECTURE, TOTAL_SCORE,\n       ROUND(MONTHLY_RENT_JPY / (EXPECTED_DAILY_SALES_JPY * 30) * 100, 1) AS RENT_RATIO_PCT,\n       ROUND(EXPECTED_DAILY_SALES_JPY / 10000, 1) AS EXPECTED_DAILY_SALES_MAN,\n       COMPETITORS_500M, NEAREST_OWN_STORE_M, CLOSURES_3Y, SURVEYOR, STATUS\nFROM SNOWMART_COWORK_DB.SNOWMART.CANDIDATE_SITES\nWHERE {{ filter('prefecture', 'PREFECTURE') }} AND {{ filter('min_score', 'TOTAL_SCORE') }}\nORDER BY TOTAL_SCORE DESC",
+      "filter_bindings": [
+        {
+          "filter_id": "prefecture"
+        },
+        {
+          "filter_id": "min_score"
+        }
+      ]
+    },
+    "ds-monthly-sales": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "MONTH",
+          "type": "DATE"
+        },
+        {
+          "name": "AVG_DAILY_SALES_MAN",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT DATE_TRUNC('MONTH', d.SALES_DATE) AS MONTH,\n       ROUND(AVG(d.SALES_AMOUNT) / 10000, 1) AS AVG_DAILY_SALES_MAN\nFROM SNOWMART_COWORK_DB.SNOWMART.DAILY_SALES d\nJOIN SNOWMART_COWORK_DB.SNOWMART.SNOWMART_STORES s ON s.STORE_ID = d.STORE_ID\nWHERE {{ filter('sales_period', 'SALES_DATE') }} AND {{ filter('prefecture', 's.PREFECTURE') }}\nGROUP BY 1\nORDER BY 1",
+      "filter_bindings": [
+        {
+          "filter_id": "sales_period"
+        },
+        {
+          "filter_id": "prefecture"
+        }
+      ]
+    },
+    "ds-sales-by-area-type": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "AREA_TYPE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "AVG_DAILY_SALES_MAN",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT a.AREA_TYPE,\n       ROUND(AVG(d.SALES_AMOUNT) / 10000, 1) AS AVG_DAILY_SALES_MAN\nFROM SNOWMART_COWORK_DB.SNOWMART.DAILY_SALES d\nJOIN SNOWMART_COWORK_DB.SNOWMART.SNOWMART_STORES s ON s.STORE_ID = d.STORE_ID\nJOIN SNOWMART_COWORK_DB.SNOWMART.AREA_MASTER a ON a.PREFECTURE = s.PREFECTURE AND a.CITY = s.CITY\nWHERE {{ filter('sales_period', 'SALES_DATE') }} AND {{ filter('prefecture', 's.PREFECTURE') }}\nGROUP BY 1\nORDER BY 2 DESC",
+      "filter_bindings": [
+        {
+          "filter_id": "sales_period"
+        },
+        {
+          "filter_id": "prefecture"
+        }
+      ]
+    },
+    "ds-review-category": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CATEGORY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "SENTIMENT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REVIEWS",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT r.CATEGORY, r.SENTIMENT, COUNT(*) AS REVIEWS\nFROM SNOWMART_COWORK_DB.SNOWMART.REVIEW_INSIGHTS r\nJOIN SNOWMART_COWORK_DB.SNOWMART.SNOWMART_STORES s ON s.STORE_ID = r.STORE_ID\nWHERE {{ filter('prefecture', 's.PREFECTURE') }}\nGROUP BY 1, 2",
+      "filter_bindings": [
+        {
+          "filter_id": "prefecture"
+        }
+      ]
+    },
+    "ds-prefecture-options": {
+      "type": "sql",
+      "sql": "SELECT DISTINCT PREFECTURE FROM SNOWMART_COWORK_DB.SNOWMART.SNOWMART_STORES\nUNION SELECT DISTINCT PREFECTURE FROM SNOWMART_COWORK_DB.SNOWMART.CANDIDATE_SITES\nORDER BY 1"
+    }
+  },
+  "layout": {
+    "sites": {
+      "meta": {
+        "default": true
+      },
+      "positions": {
+        "guide-sites": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 1
+        },
+        "kpi-sites": {
+          "x": 0,
+          "y": 1,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-eligible": {
+          "x": 3,
+          "y": 1,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-avg-score": {
+          "x": 6,
+          "y": 1,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-rent-over": {
+          "x": 9,
+          "y": 1,
+          "w": 3,
+          "h": 2
+        },
+        "score-ranking": {
+          "x": 0,
+          "y": 3,
+          "w": 6,
+          "h": 6
+        },
+        "score-vs-rent": {
+          "x": 6,
+          "y": 3,
+          "w": 6,
+          "h": 6
+        },
+        "site-table": {
+          "x": 0,
+          "y": 9,
+          "w": 12,
+          "h": 5
+        }
+      }
+    },
+    "stores": {
+      "positions": {
+        "guide-stores": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 1
+        },
+        "monthly-sales": {
+          "x": 0,
+          "y": 1,
+          "w": 12,
+          "h": 4
+        },
+        "sales-by-area-type": {
+          "x": 0,
+          "y": 5,
+          "w": 6,
+          "h": 4
+        },
+        "review-category": {
+          "x": 6,
+          "y": 5,
+          "w": 6,
+          "h": 4
+        }
+      }
+    }
+  },
+  "tabs": [
+    {
+      "tab_id": "sites",
+      "title": "候補物件",
+      "tiles": [
+        {
+          "tile_id": "guide-sites",
+          "type": "text",
+          "title": "",
+          "text": "**候補物件** — 評価点は数値だけの指標。災害リスクと審査委員会の決定は社内文書にあるので、気になる候補は CoWork でこのタイルに質問する（例：「この中で浸水リスクがある候補は？」）。"
+        },
+        {
+          "tile_id": "kpi-sites",
+          "type": "chart",
+          "title": "候補物件数",
+          "datasources": [
+            "ds-kpi-sites"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "SITES",
+                  "labelField": "",
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": false,
+                  "comparisonEnabled": false,
+                  "sparklineEnabled": false,
+                  "labelEnabled": false,
+                  "suffix": "件"
+                }
+              }
+            }
+          },
+          "description": ""
+        },
+        {
+          "tile_id": "kpi-eligible",
+          "type": "chart",
+          "title": "審査対象（80点以上）",
+          "datasources": [
+            "ds-kpi-sites"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "ELIGIBLE",
+                  "labelField": "",
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": false,
+                  "comparisonEnabled": false,
+                  "sparklineEnabled": false,
+                  "labelEnabled": false,
+                  "suffix": "件"
+                }
+              }
+            }
+          },
+          "description": ""
+        },
+        {
+          "tile_id": "kpi-avg-score",
+          "type": "chart",
+          "title": "平均評価点",
+          "datasources": [
+            "ds-kpi-avg-score"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "AVG_SCORE",
+                  "labelField": "",
+                  "format": "decimal",
+                  "decimals": 1,
+                  "abbreviate": false,
+                  "comparisonEnabled": false,
+                  "sparklineEnabled": false,
+                  "labelEnabled": false,
+                  "suffix": "点"
+                }
+              }
+            }
+          },
+          "description": ""
+        },
+        {
+          "tile_id": "kpi-rent-over",
+          "type": "chart",
+          "title": "賃料比率10%超",
+          "datasources": [
+            "ds-kpi-rent-over"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "RENT_OVER",
+                  "labelField": "",
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": false,
+                  "comparisonEnabled": false,
+                  "sparklineEnabled": false,
+                  "labelEnabled": false,
+                  "suffix": "件"
+                }
+              }
+            }
+          },
+          "description": "2026年12月審査からの新基準（議事録 決定1）"
+        },
+        {
+          "tile_id": "score-ranking",
+          "type": "chart",
+          "title": "候補物件の評価点（色は判定）",
+          "datasources": [
+            "ds-score-ranking"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 2
+            },
+            "encoding": {
+              "y": {
+                "field": "SITE_LABEL",
+                "type": "nominal",
+                "title": null,
+                "sort": {
+                  "field": "TOTAL_SCORE",
+                  "order": "descending"
+                }
+              },
+              "x": {
+                "field": "TOTAL_SCORE",
+                "type": "quantitative",
+                "title": "評価点",
+                "scale": {
+                  "domain": [
+                    0,
+                    100
+                  ]
+                }
+              },
+              "color": {
+                "field": "JUDGE",
+                "type": "nominal",
+                "title": "判定",
+                "scale": {
+                  "domain": [
+                    "審査対象（80点以上）",
+                    "賃料比率10%超",
+                    "回避条件に該当",
+                    "80点未満"
+                  ],
+                  "range": [
+                    "#0E7C66",
+                    "#F2B33D",
+                    "#D9653B",
+                    "#B7C9C2"
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "SITE_LABEL",
+                  "title": "候補"
+                },
+                {
+                  "field": "TOTAL_SCORE",
+                  "title": "評価点"
+                },
+                {
+                  "field": "JUDGE",
+                  "title": "判定"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tile_id": "score-vs-rent",
+          "type": "chart",
+          "title": "評価点 × 賃料比率（円の大きさ＝想定日販）",
+          "datasources": [
+            "ds-score-vs-rent"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "layer": [
+              {
+                "mark": {
+                  "type": "rule",
+                  "strokeDash": [
+                    4,
+                    4
+                  ],
+                  "color": "#D9653B"
+                },
+                "encoding": {
+                  "y": {
+                    "datum": 10
+                  }
+                }
+              },
+              {
+                "mark": {
+                  "type": "circle",
+                  "opacity": 0.8,
+                  "color": "#0E7C66"
+                },
+                "encoding": {
+                  "x": {
+                    "field": "TOTAL_SCORE",
+                    "type": "quantitative",
+                    "title": "評価点",
+                    "scale": {
+                      "zero": false
+                    }
+                  },
+                  "y": {
+                    "field": "RENT_RATIO_PCT",
+                    "type": "quantitative",
+                    "title": "賃料比率（%）"
+                  },
+                  "size": {
+                    "field": "EXPECTED_DAILY_SALES_MAN",
+                    "type": "quantitative",
+                    "title": "想定日販（万円）"
+                  },
+                  "tooltip": [
+                    {
+                      "field": "SITE_LABEL",
+                      "title": "候補"
+                    },
+                    {
+                      "field": "TOTAL_SCORE",
+                      "title": "評価点"
+                    },
+                    {
+                      "field": "RENT_RATIO_PCT",
+                      "title": "賃料比率（%）"
+                    },
+                    {
+                      "field": "EXPECTED_DAILY_SALES_MAN",
+                      "title": "想定日販（万円）"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tile_id": "site-table",
+          "type": "table",
+          "title": "候補物件の一覧（評価点の高い順）",
+          "datasources": [
+            "ds-site-table"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "SITE_ID"
+              },
+              {
+                "field": "SITE_NAME"
+              },
+              {
+                "field": "PREFECTURE"
+              },
+              {
+                "field": "TOTAL_SCORE",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "RENT_RATIO_PCT",
+                "format": {
+                  "number": {
+                    "precision": 1,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "EXPECTED_DAILY_SALES_MAN",
+                "format": {
+                  "number": {
+                    "precision": 1,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "COMPETITORS_500M",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "NEAREST_OWN_STORE_M",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "CLOSURES_3Y",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "SURVEYOR"
+              },
+              {
+                "field": "STATUS"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tab_id": "stores",
+      "title": "既存店とレビュー",
+      "tiles": [
+        {
+          "tile_id": "guide-stores",
+          "type": "text",
+          "title": "",
+          "text": "**既存店とレビュー** — 出店先の立地タイプで、既存店の日販がどれくらいになるかの目安。レビューは Part 1 で AI 関数が分類した結果（REVIEW_INSIGHTS）。"
+        },
+        {
+          "tile_id": "monthly-sales",
+          "type": "chart",
+          "title": "既存店の平均日販の推移（万円）",
+          "datasources": [
+            "ds-monthly-sales"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "mark": {
+              "type": "line",
+              "point": true,
+              "color": "#0E7C66"
+            },
+            "encoding": {
+              "x": {
+                "field": "MONTH",
+                "type": "temporal",
+                "title": "月",
+                "timeUnit": "yearmonth"
+              },
+              "y": {
+                "field": "AVG_DAILY_SALES_MAN",
+                "type": "quantitative",
+                "title": "平均日販（万円）",
+                "scale": {
+                  "zero": false
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "MONTH",
+                  "type": "temporal",
+                  "timeUnit": "yearmonth",
+                  "title": "月"
+                },
+                {
+                  "field": "AVG_DAILY_SALES_MAN",
+                  "title": "平均日販（万円）"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tile_id": "sales-by-area-type",
+          "type": "chart",
+          "title": "立地タイプ別の平均日販（万円）",
+          "datasources": [
+            "ds-sales-by-area-type"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "mark": {
+              "type": "bar",
+              "color": "#1B3A33"
+            },
+            "encoding": {
+              "x": {
+                "field": "AREA_TYPE",
+                "type": "nominal",
+                "title": "立地タイプ",
+                "sort": {
+                  "field": "AVG_DAILY_SALES_MAN",
+                  "order": "descending"
+                }
+              },
+              "y": {
+                "field": "AVG_DAILY_SALES_MAN",
+                "type": "quantitative",
+                "title": "平均日販（万円）"
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "review-category",
+          "type": "chart",
+          "title": "レビューのカテゴリ別件数（色は感情）",
+          "datasources": [
+            "ds-review-category"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "mark": "bar",
+            "encoding": {
+              "y": {
+                "field": "CATEGORY",
+                "type": "nominal",
+                "title": null,
+                "sort": {
+                  "op": "sum",
+                  "field": "REVIEWS",
+                  "order": "descending"
+                }
+              },
+              "x": {
+                "field": "REVIEWS",
+                "type": "quantitative",
+                "title": "件数",
+                "stack": "zero"
+              },
+              "color": {
+                "field": "SENTIMENT",
+                "type": "nominal",
+                "title": "感情",
+                "scale": {
+                  "domain": [
+                    "positive",
+                    "neutral",
+                    "mixed",
+                    "negative"
+                  ],
+                  "range": [
+                    "#0E7C66",
+                    "#B7C9C2",
+                    "#F2B33D",
+                    "#D9653B"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "spec_version": 2
+}

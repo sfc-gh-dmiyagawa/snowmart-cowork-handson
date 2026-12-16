@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<!-- スノーマート 出店稟議書（所定書式）。差し込み箇所をすべて置き換えて使う。CSS は変えない -->
+<style>
+  @page { size: A4; margin: 14mm 15mm 12mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+         font-size: 9.2pt; line-height: 1.5; color: #222; margin: 0; }
+  .brand { display: flex; justify-content: space-between; align-items: center;
+           border-top: 4px solid #0E7C66; padding-top: 4px; font-size: 8pt; color: #6B7C78; }
+  .brand b { color: #0E7C66; font-size: 10.5pt; }
+  h1 { font-size: 17pt; text-align: center; letter-spacing: 0.4em; margin: 8px 0 2px; color: #1B3A33; }
+  .subject { text-align: center; font-size: 11pt; font-weight: bold; margin-bottom: 6px; }
+  .meta { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+  .meta td { border: 1px solid #B7C9C2; padding: 2px 6px; }
+  .meta td.k { background: #EEF5F2; width: 24mm; font-weight: bold; color: #1B3A33; white-space: nowrap; }
+  .approval { float: right; border-collapse: collapse; margin: 0 0 6px 8px; }
+  .approval th, .approval td { border: 1px solid #1B3A33; width: 21mm; text-align: center; font-size: 7pt; }
+  .approval th { background: #1B3A33; color: #fff; font-weight: normal; padding: 1px; white-space: nowrap; }
+  .approval td { height: 15mm; }
+  h2 { clear: both; font-size: 10pt; color: #1B3A33; background: #EEF5F2; border-left: 4px solid #0E7C66;
+       padding: 2px 6px; margin: 8px 0 4px; }
+  table.t { width: 100%; border-collapse: collapse; }
+  table.t th, table.t td { border: 1px solid #B7C9C2; padding: 2px 5px; vertical-align: top; }
+  table.t th { background: #EEF5F2; color: #1B3A33; text-align: left; font-weight: bold; }
+  .num { text-align: right; white-space: nowrap; }
+  .ok { color: #0E7C66; font-weight: bold; }
+  .ng { color: #C0392B; font-weight: bold; }
+  .chk { color: #B7791F; font-weight: bold; }
+  .conclusion { border: 2px solid #0E7C66; padding: 4px 8px; font-weight: bold; margin: 4px 0; }
+  ul { margin: 2px 0 2px 1.2em; padding: 0; }
+  .note { font-size: 7.5pt; color: #6B7C78; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="brand"><b>SnowMart</b><span>スノーマート株式会社 店舗開発本部｜社外秘</span></div>
+
+<h1>出店稟議書</h1>
+<div class="subject">件名：{{SITE_ID}} {{SITE_NAME}} 出店の件{{REVIEW_FLAG}}</div>
+
+<table class="approval">
+  <tr><th>店舗開発部長</th><th>財務部長</th><th>店舗運営部長</th><th>店舗開発本部長</th></tr>
+  <tr><td></td><td></td><td></td><td></td></tr>
+</table>
+
+<table class="meta" style="width: 50%;">
+  <tr><td class="k">文書番号</td><td>{{DOC_NO}}</td></tr>
+  <tr><td class="k">起案日</td><td>{{DRAFT_DATE}}</td></tr>
+  <tr><td class="k">起案部署</td><td>店舗開発部</td></tr>
+  <tr><td class="k">起案者</td><td></td></tr>
+</table>
+
+<h2>1. 起案の結論</h2>
+<div class="conclusion">{{CONCLUSION}}</div>
+
+<h2>2. 候補物件の概要</h2>
+<table class="t">
+  <tr><th style="width:18%">所在地</th><td>{{ADDRESS}}</td><th style="width:18%">最寄り</th><td>{{STATION}}</td></tr>
+  <tr><th>面積</th><td>{{FLOOR_AREA}}</td><th>月額賃料</th><td>{{RENT}}</td></tr>
+  <tr><th>想定日販／月商</th><td>{{EXPECTED_SALES}}</td><th>賃料比率</th><td>{{RENT_RATIO}}</td></tr>
+  <tr><th>評価点</th><td colspan="3">{{SCORE_TOTAL}}（商圏人口 {{S1}}／競合密度 {{S2}}／既存店距離 {{S3}}／所得 {{S4}}／アクセス {{S5}}）</td></tr>
+</table>
+
+<h2>3. ガイドライン適合チェック</h2>
+<table class="t">
+  <tr><th style="width:40%">基準</th><th style="width:40%">この物件</th><th style="width:20%">判定</th></tr>
+  {{CHECK_ROWS}}
+</table>
+
+<h2>4. 推奨理由</h2>
+<ul>{{REASONS}}</ul>
+
+<h2>5. リスクと対策</h2>
+<table class="t">
+  <tr><th style="width:45%">リスク</th><th>対策</th></tr>
+  {{RISK_ROWS}}
+</table>
+
+<h2>6. 参考資料</h2>
+<ul>{{REFERENCES}}</ul>
+
+<div class="note">判定の凡例：<span class="ok">適合</span>／<span class="ng">不適合</span>／<span class="chk">要確認</span>。
+賃料比率＝月額賃料 ÷（想定日販×30日）。本書はハンズオン用の架空データに基づく。</div>
+</body>
+</html>

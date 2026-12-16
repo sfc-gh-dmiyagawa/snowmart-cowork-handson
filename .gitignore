@@ -1,0 +1,5 @@
+# 生成スクリプトが初回にダウンロードするフォント（SIL OFL）
+tools/.fonts/
+__pycache__/
+.DS_Store
+*.pyc
